@@ -2,16 +2,24 @@
 
 declare(strict_types=1);
 
+// Configure session lifetime (7 days) so that long editing sessions are not lost.
+@ini_set('session.gc_maxlifetime', '604800');
+
 // Do not share PHP's default PHPSESSID cookie with other local PHP projects.
 // The Manager page and its save API must always read the same EventMap session.
 session_name('eventmap_manager_session');
+$isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+  || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
 session_set_cookie_params([
+  'lifetime' => 604800,
   'path' => '/',
   'httponly' => true,
   'samesite' => 'Lax',
-  'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+  'secure' => $isSecure,
 ]);
-session_start();
+if (session_status() !== PHP_SESSION_ACTIVE) {
+  session_start();
+}
 
 function app_config(): array
 {

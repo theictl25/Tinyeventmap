@@ -183,7 +183,7 @@ export function filteredBooths() {
     const categoryName = getCategoryName(booth.category);
     const searchable =
       // `${booth.id} ${booth.name} Zone ${booth.zone} ໂຊນ ${booth.zone} ${booth.category} ${categoryName} ${booth.description}`.toLowerCase();
-      `${booth.id} ${booth.name} ${booth.category} ${categoryName} `.toLowerCase();
+      `${booth.id} ${booth.name} ${booth.category} ${categoryName} ${booth.description} `.toLowerCase();
 
     return (
       searchable.includes(state.query) &&
@@ -205,7 +205,7 @@ export function renderList(results) {
       directoryTitle.textContent =
         state.lang === "lo"
           ? `ລາຍການບູທຂອງໂຊນ ${state.zone}`
-          : `Zone ${state.zone} Booth List`;
+          : `Booths in ${state.zone} zone`;
     } else {
       directoryTitle.dataset.i18n = "directoryTitle";
       directoryTitle.textContent = t("directoryTitle");
@@ -270,6 +270,19 @@ export function renderList(results) {
   });
 }
 
+function hasActiveFilter() {
+  return (
+    state.zone !== "all" || state.category !== "all" || Boolean(state.query)
+  );
+}
+
+function updateViewAllButton() {
+  const btn = $("#view-all");
+  if (!btn) return;
+  const wrapper = btn.parentElement; // footer ที่มีเส้นขอบ
+  if (wrapper) wrapper.hidden = !hasActiveFilter();
+}
+
 export function applyFilters(centerSearch = false) {
   const results = filteredBooths();
   const ids = new Set(results.map((booth) => booth.id));
@@ -279,6 +292,7 @@ export function applyFilters(centerSearch = false) {
   }
 
   renderList(results);
+  updateViewAllButton();
 
   document.querySelectorAll(".zone-chip").forEach((button) => {
     const active = button.dataset.zone === state.zone;
@@ -336,14 +350,24 @@ export function detailHTML(booth) {
     : "";
   const boothText =
     state.lang === "lo" ? `ບູທ ${booth.id}` : `Booth ${booth.id}`;
+  const iconName =
+    (state.lang === "lo" ? booth.label_lo : booth.label_en) ||
+    booth.label_lo ||
+    booth.label_en ||
+    booth.name ||
+    booth.mapLabel ||
+    booth.iconId ||
+    (state.lang === "lo" ? "ໄອຄອນ" : "Icon");
   const badgeText = isPoi
     ? booth.type === "stage"
       ? state.lang === "lo"
         ? "ເວທີ"
         : "STAGE"
-      : state.lang === "lo"
-        ? "ອື່ນໆ"
-        : "Other"
+      : booth.type === "icon"
+        ? iconName
+        : state.lang === "lo"
+          ? "ອື່ນໆ"
+          : "Other"
     : booth.id;
   const subtitleText = isPoi
     ? boothZone ||
@@ -351,9 +375,13 @@ export function detailHTML(booth) {
         ? state.lang === "lo"
           ? "ເວທີຫຼັກ"
           : "Main Stage"
-        : state.lang === "lo"
-          ? "ຈຸດບໍລິການ"
-          : "Point of Interest")
+        : booth.type === "icon"
+          ? state.lang === "lo"
+            ? "ໄອຄອນ"
+            : "Icon"
+          : state.lang === "lo"
+            ? "ສະຖານທີ"
+            : "location")
     : `${boothZone} · ${boothText}`;
   const categoryName = getCategoryName(booth.category);
   const images = getBoothImages(booth);
@@ -426,6 +454,9 @@ export function detailHTML(booth) {
           <a href="${escapeHTML(facebookURL)}" target="_blank" rel="noopener noreferrer">${t("facebook")}</a>
         </div>`
     : "";
+  const descriptionHTML = escapeHTML(
+    String(booth.description || "").replace(/\\n/g, "\n"),
+  ).replace(/\r?\n/g, "<br>");
 
   return `
     <div class="detail-top">
@@ -452,7 +483,7 @@ export function detailHTML(booth) {
 
       <section class="detail-section">
         <h3>${t("aboutTitle")}</h3>
-        <p class="description">${escapeHTML(booth.description)}</p>
+        <p class="description">${descriptionHTML}</p>
       </section>
 
       <div class="detail-facts">
@@ -474,16 +505,16 @@ export function detailHTML(booth) {
     </div>
 
     <div class="detail-actions">
-  /*<button class="button primary" data-action="directions">
+  <button class="button primary" data-action="directions">
     ${icon("route")} ${t("getDirections")}
   </button>
   <button class="button" data-action="set-origin">
     ${icon("pin")} ${state.lang === "lo" ? "ຂ້ອຍຢູ່ບ່ອນນີ້" : "I'm here"}
-  </button>*/
+  </button> 
   <button class="button" data-action="share">
     ${icon("share")} ${isPoi ? (state.lang === "lo" ? "ແຊຣ໌ສະຖານທີ່" : "Share Location") : t("shareBooth")}
   </button>
-</div>
+</div> 
   `;
 }
 

@@ -16,6 +16,8 @@ function respond(int $status, array $data): never
 if (empty($_SESSION['eventmap_admin'])) {
   respond(401, ['ok' => false, 'error' => 'Your Manager session has ended. Please sign in again.']);
 }
+// Release session lock so long Google Apps Script requests don't block other requests
+session_write_close();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   respond(405, ['ok' => false, 'error' => 'POST required']);

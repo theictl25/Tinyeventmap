@@ -187,11 +187,24 @@ const snapshot = () => structuredClone(layout);
 const selected = () => layout.elements.find((item) => item.id === selectedId);
 const selectedItems = () =>
   layout.elements.filter((item) => selectedIds.has(item.id));
+function commitInspectorChanges() {
+  if (
+    document.activeElement &&
+    inspector.contains(document.activeElement) &&
+    typeof document.activeElement.blur === "function"
+  ) {
+    document.activeElement.blur();
+  }
+}
 function selectOnly(id) {
+  if (selectedId !== id) {
+    commitInspectorChanges();
+  }
   selectedId = id;
   selectedIds = id ? new Set([id]) : new Set();
 }
 function toggleSelected(id) {
+  commitInspectorChanges();
   if (selectedIds.has(id)) {
     selectedIds.delete(id);
     selectedId = selectedIds.values().next().value || null;
@@ -1177,6 +1190,7 @@ function renderCanvas() {
 function renderInspector() {
   const item = selected();
   if (selectedIds.size > 1) {
+    inspector.dataset.elementId = "";
     inspector.innerHTML =
       "<h2>" +
       managerT("properties") +
@@ -1186,6 +1200,7 @@ function renderInspector() {
     return;
   }
   if (!item) {
+    inspector.dataset.elementId = "";
     inspector.innerHTML =
       "<h2>" +
       managerT("properties") +
@@ -1194,6 +1209,7 @@ function renderInspector() {
       "</p>";
     return;
   }
+  inspector.dataset.elementId = item.id;
   const field = (label, key, type = "text", min = "") =>
     "<label>" +
     label +
@@ -1203,6 +1219,8 @@ function renderInspector() {
     min +
     ' data-key="' +
     key +
+    '" data-element-id="' +
+    escapeHTML(item.id) +
     '" value="' +
     escapeHTML(item[key] ?? "") +
     '"></label>';
@@ -1211,13 +1229,17 @@ function renderInspector() {
     label +
     '<textarea rows="2" data-key="' +
     key +
+    '" data-element-id="' +
+    escapeHTML(item.id) +
     '">' +
     escapeHTML(item[key] ?? "") +
     "</textarea></label>";
   const shapeField =
     "<label>" +
     managerT("shape") +
-    '<select data-key="shape">' +
+    '<select data-key="shape" data-element-id="' +
+    escapeHTML(item.id) +
+    '">' +
     ELEMENT_SHAPES.filter((s) => s !== "polygon" || canBePolygon(item.type))
       .map(
         (shape) =>
@@ -1291,7 +1313,9 @@ function renderInspector() {
         tx("fillOpacity", "Fill opacity", "ຄວາມໂປ່ງໃສຂອງສີ") +
         ": " +
         Math.round((item.fillOpacity ?? 1) * 100) +
-        '%<input type="range" min="0" step="5" data-key="fillOpacity" value="' +
+        '%<input type="range" min="0" step="5" data-key="fillOpacity" data-element-id="' +
+        escapeHTML(item.id) +
+        '" value="' +
         Math.round((item.fillOpacity ?? 1) * 100) +
         '"></label>'
       : "") +
@@ -1311,11 +1335,9 @@ function renderInspector() {
             )
           : "") +
         field(
-          "<label>" +
-            tx("borderColor", "Border color", "ສີເສັ້ນຂອບ") +
-            '<input type="color" data-key="borderColor" value="' +
-            escapeHTML(item.borderColor || "#64748b") +
-            '"></label>',
+          tx("borderColor", "Border color", "ສີເສັ້ນຂອບ"),
+          "borderColor",
+          "color",
         )
       : "") +
     (item.type !== "tree"
@@ -1795,6 +1817,7 @@ async function exportPNG() {
 }
 
 canvas.addEventListener("pointerdown", (event) => {
+  commitInspectorChanges();
   if (event.pointerType === "mouse" && event.button !== 0) return;
   pointers.set(event.pointerId, {
     clientX: event.clientX,
@@ -2233,11 +2256,17 @@ canvas.addEventListener("dblclick", (event) => {
   zoomAt(camera.scale * 1.25, event.clientX, event.clientY);
 });
 
+function getInspectorTargetElement(target) {
+  const elementId =
+    target?.dataset?.elementId || inspector.dataset.elementId || selectedId;
+  return layout.elements.find((item) => item.id === elementId) || null;
+}
+
 inspector.addEventListener("focusin", (event) => {
   if (event.target.matches("[data-key]")) editStart = snapshot();
 });
 inspector.addEventListener("input", (event) => {
-  const item = selected(),
+  const item = getInspectorTargetElement(event.target),
     key = event.target.dataset.key;
   if (!item || !key) return;
   item[key] = ["x", "y", "width", "height", "fontSize", "pathWidth"].includes(
@@ -2266,7 +2295,7 @@ inspector.addEventListener("input", (event) => {
   renderCanvas();
 });
 inspector.addEventListener("change", (event) => {
-  const item = selected(),
+  const item = getInspectorTargetElement(event.target),
     key = event.target.dataset.key;
   if (item && key) {
     item[key] = ["x", "y", "width", "height", "fontSize", "pathWidth"].includes(

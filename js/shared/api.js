@@ -36,8 +36,8 @@ function applyApiPayload(payload) {
 
 export async function loadShopsFromGoogleSheet(onSuccessCallback) {
   try {
+    
     const navigation = performance.getEntriesByType("navigation")[0];
-
     const isRefresh = navigation?.type === "reload";
 
     /*

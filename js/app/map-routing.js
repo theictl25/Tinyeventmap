@@ -252,7 +252,6 @@ function directFallback(entrances, booth) {
   );
 }
 
-// ---- เพิ่มฟังก์ชันนี้ก่อน findRouteToBooth ----
 
 function routeFromPoint(start, target, segments) {
   const targetConnection = nearestWalkwayPoint(target, segments);
@@ -325,7 +324,7 @@ export function findRouteToBooth(booth, origin = null) {
   ];
   const target = elementCenter(booth);
 
-  // ---- โหมดใหม่: เริ่มจากบูทที่ผู้ใช้เลือก ----
+  // ---- โหมดเริ่มจากบูทที่ผู้ใช้เลือก ----
   if (origin) {
     const start =
       origin.width !== undefined

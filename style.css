@@ -4,21 +4,23 @@
   --bg: #f5f6fa;
   --surface: #fff;
   --text: #182132;
+  --text-select: #fff;
+  --bg-spinner: #c78080;
   --muted: #778196;
   --border: #e3e7ef;
+  --border-select: #550d0f;
   --shadow: 0 2px 5px #18213206; */
+
   --brand: #df8e14;
   --brand-hover: #c59448;
-
   --bg: #faf7f0;
   --surface: #ffffff;
-
   --text: #29251f;
+  --text-select: #000000;
+  --bg-spinner: #f5d4a3;
   --muted: #898174;
-
   --border: #e9e2d6;
   --border-select: #a76400;
-
   --shadow: 0 2px 8px #29251f0a;
 }
 
@@ -78,8 +80,8 @@ p {
 }
 
 :focus-visible {
-  outline: none;
-  outline-offset: 4px;
+  outline: 3px solid color-mix(in srgb, var(--brand) 65%, white);
+  outline-offset: 3px;
 }
 
 .sr-only {
@@ -216,6 +218,10 @@ p {
   gap: 8px;
 }
 
+.navigation .nav-button {
+  text-decoration: none;
+}
+
 .nav-button {
   min-height: 44px;
   padding: 8px 10px;
@@ -235,7 +241,6 @@ p {
 }
 
 /* Mobile-first layout */
-
 .layout {
   max-width: 1600px;
   margin: auto;
@@ -255,7 +260,6 @@ p {
 }
 
 /* show password */
-
 .directory {
   order: 2;
 }
@@ -281,8 +285,9 @@ p {
   display: grid;
   gap: 10px;
   align-content: start;
-  max-height: 410px;
   overflow-y: auto;
+  flex: 1;
+  min-height: 0;
 }
 
 .shop-card {
@@ -307,8 +312,8 @@ p {
 
 .shop-card.selected {
   border-color: var(--brand);
-  background: #fff8f9;
-  box-shadow: 0 0 0 1px #ef9ca725;
+  background: #fff8eb;
+  box-shadow: 0 0 0 1px #df8e1425;
 }
 
 .shop-logo {
@@ -387,7 +392,6 @@ p {
 }
 
 /* Search and map */
-
 .map-column {
   order: 1;
   min-width: 0;
@@ -427,7 +431,7 @@ p {
 .search-wrap input:focus {
   outline: none;
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px #991b1e10;
+  box-shadow: 0 0 0 3px #df8e1418;
 }
 
 .category-select {
@@ -446,7 +450,7 @@ p {
 }
 .category-select.has-selection {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px #991b1e10;
+  box-shadow: 0 0 0 3px #df8e1418;
 }
 .origin-controls {
   display: flex;
@@ -505,7 +509,7 @@ p {
 
 .origin-clear-button:hover {
   border-color: #fda4af;
-  background: #fff1f2;
+  background: #fff4df;
   color: #be123c;
 }
 
@@ -527,19 +531,11 @@ p {
 .zone-filters {
   display: flex;
   gap: 10px;
-
-  /* เลื่อนแนวนอน */
   overflow-x: auto;
   overflow-y: hidden;
-
-  /* ระยะห่าง */
   padding: 8px 2px 14px;
-
-  /* เลื่อนแบบนุ่มนวล */
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
-
-  /* ป้องกันปุ่มถูกบีบ */
   white-space: nowrap;
 }
 
@@ -594,7 +590,6 @@ p {
 /* ========================================
    MAP
 ======================================== */
-
 .map-shell {
   display: flex;
   flex-direction: column;
@@ -607,24 +602,18 @@ p {
   height: 58vh;
   min-height: 390px;
   max-height: 770px;
-
   overflow: hidden;
   position: relative;
-
   background: #fff;
-
   cursor: grab;
-
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-
   /*
    * สำคัญสำหรับ Mobile
    * ให้ JavaScript ควบคุม pan / pinch เอง
    */
   touch-action: none;
-
   overscroll-behavior: auto;
 }
 
@@ -653,7 +642,7 @@ p {
 .map-loading-spinner {
   width: 32px;
   height: 32px;
-  border: 3px solid #f3c3cc;
+  border: 3px solid var(--bg-spinner);
   border-top-color: var(--brand);
   border-radius: 50%;
   animation: map-loading-spin 0.75s linear infinite;
@@ -675,27 +664,20 @@ p {
   font-family: inherit;
   pointer-events: none;
 }
-
 /* ========================================
    MAP BOTTOM
 ======================================== */
 
 .map-bottom {
   min-height: 66px;
-
   padding: 10px 14px;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   gap: 16px;
-
   color: var(--muted);
   font-size: 11px;
-
   border-top: 1px solid #f1f3f7;
-
   background: white;
 }
 
@@ -743,52 +725,37 @@ p {
 /* ========================================
    MAP ACTIONS
 ======================================== */
-
 .map-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-
   gap: 8px;
-
   flex-shrink: 0;
 }
 
 /* Zoom controls */
-
 .map-controls {
   position: static;
-
   display: flex;
   align-items: center;
-
   gap: 4px;
-
   padding: 3px;
-
   border: 1px solid var(--border);
   border-radius: 11px;
-
   background: #fffffff5;
-
   box-shadow: 0 2px 8px #1821320b;
 }
 
 .control-button {
   width: 38px;
   height: 38px;
-
   display: grid;
   place-items: center;
-
   border: 0;
   border-radius: 8px;
-
   background: white;
-
   font-size: 21px;
   line-height: 1;
-
   transition:
     background 0.15s,
     transform 0.15s;
@@ -807,31 +774,16 @@ p {
 }
 
 /* 100% */
-
 .zoom-value {
   min-width: 48px;
-
   text-align: center;
-
   font-size: 11px;
   font-weight: 700;
-
   color: var(--text);
 }
 
 .map-viewport.dragging {
   cursor: grabbing;
-}
-
-.floor-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.floor-svg text {
-  font-family: inherit;
-  pointer-events: none;
 }
 
 .booth {
@@ -862,7 +814,23 @@ p {
   stroke-width: 2;
 }
 .booth.selected {
-  filter: drop-shadow(0 3px 6px #991b1e35);
+  filter: drop-shadow(0 3px 6px #df8e1435);
+  /* animation: boothPulse 0.5s ease; */
+}
+
+@keyframes boothPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+.booth.selected .booth-label {
+  fill: var(--text-select);
+  font-weight: 750;
 }
 
 /* @keyframes boothPulse {
@@ -878,15 +846,6 @@ p {
     transform: scale(1);
   }
 } */
-
-.booth.selected {
-  animation: boothPulse 0.35s ease;
-}
-
-.booth.selected .booth-label {
-  fill: white;
-  font-weight: 750;
-}
 
 .booth.match:not(.selected) rect,
 .booth.match:not(.selected) ellipse,
@@ -910,23 +869,35 @@ p {
   stroke-width: 3;
 }
 
-.control-button {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 8px;
-  background: white;
-  font-size: 24px;
+.booth.map-icon rect,
+.booth.map-icon:hover rect,
+.booth.map-icon.selected rect,
+.booth.map-icon.match:not(.selected) rect,
+.booth.map-icon:focus-visible rect {
+  fill: transparent;
+  stroke: none;
 }
 
-.control-button:hover {
-  background: #f1f3f7;
+.booth.map-icon image {
+  transition: filter 0.15s;
 }
 
-.control-button.fit {
-  font-size: 17px;
+.booth.map-icon:hover image,
+.booth.map-icon.match:not(.selected) image {
+  filter: drop-shadow(0 0 2px var(--brand)) drop-shadow(0 0 1px var(--brand));
+}
+
+.booth.map-icon.selected {
+  filter: none;
+}
+
+.booth.map-icon.selected image {
+  filter: drop-shadow(0 0 1.5px var(--border-select))
+    drop-shadow(0 0 3px var(--brand)) drop-shadow(0 2px 5px #df8e1466);
+}
+
+.booth.map-icon:focus-visible image {
+  filter: drop-shadow(0 0 2px #182132);
 }
 
 .route-notice {
@@ -1004,6 +975,7 @@ p {
   aspect-ratio: 4 / 3;
   object-fit: cover;
   display: block;
+  cursor: zoom-in;
 }
 
 .gallery-counter {
@@ -1124,10 +1096,6 @@ p {
 .gallery-dot.active {
   background: var(--brand);
   transform: scale(1.25);
-}
-
-.detail-gallery-main > img {
-  cursor: zoom-in;
 }
 
 dialog.lightbox {
@@ -1320,6 +1288,7 @@ body.picking-origin #map-section {
   color: #59657a;
   font-size: 12px;
   line-height: 1.85;
+  word-break: break-word;
 }
 
 .detail-facts {
@@ -1451,18 +1420,6 @@ footer {
 }
 
 /* ========================================
-Navigation: ซ่อนเป็นค่าเริ่มต้น
-======================================== */
-
-/* .navigation {
-  display: none;
-} */
-
-.navigation .nav-button {
-  text-decoration: none;
-}
-
-/* ========================================
 All Booths page
 ======================================== */
 
@@ -1488,13 +1445,17 @@ All Booths page
 }
 
 .booths-page .directory-list {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   max-height: none;
   overflow: visible;
 }
 
 .booths-page .desktop-detail {
   order: 2;
+}
+
+.directory-footer[hidden] {
+  display: none !important;
 }
 
 @media (max-width: 639px) {
@@ -1557,16 +1518,13 @@ All Booths page
     position: fixed;
     inset: auto 0 0;
     z-index: 40;
-
     display: flex;
     align-items: stretch;
     justify-content: space-around;
     gap: 4px;
-
     width: 100%;
     padding: 8px 12px;
     padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-
     background: var(--surface);
     border-top: 1px solid var(--border);
     box-shadow: 0 -4px 20px rgb(24 33 50 / 8%);
@@ -1577,17 +1535,14 @@ All Booths page
     flex: 1;
     min-width: 0;
     min-height: 56px;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 5px;
-
     padding: 8px 4px;
     border: 0;
     border-radius: 10px;
-
     background: transparent;
     color: var(--muted);
     text-align: center;
@@ -1607,13 +1562,13 @@ All Booths page
   }
 
   .navigation .nav-button.current {
-    background: #fff1f2;
+    background: #fff4df;
     color: var(--brand);
     font-weight: 700;
   }
 
   .navigation .nav-button:active {
-    background: #fff1f2;
+    background: #fff4df;
     color: var(--brand);
   }
 
@@ -1663,18 +1618,6 @@ All Booths page
     gap: 5px;
   }
 
-  .control-button {
-    width: 34px;
-    height: 34px;
-    border-radius: 7px;
-
-    font-size: 19px;
-  }
-
-  .control-button.fit {
-    font-size: 14px;
-  }
-
   .zoom-value {
     min-width: 40px;
     font-size: 10px;
@@ -1704,11 +1647,6 @@ All Booths page
     flex-direction: column;
     height: calc(100dvh - 170px);
     min-height: 0;
-  }
-
-  .directory-list {
-    flex: 1;
-    max-height: none;
   }
 
   .map-column {
@@ -1782,11 +1720,6 @@ All Booths page
     margin-left: auto;
   }
 
-  .control-button {
-    width: 40px;
-    height: 40px;
-  }
-
   .booths-page .layout {
     grid-template-columns: minmax(0, 1fr) 340px;
     grid-template-rows: auto 1fr;
@@ -1805,12 +1738,6 @@ All Booths page
     grid-row: 2;
     order: 0;
     height: auto;
-  }
-
-  .booths-page .directory-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-height: none;
-    overflow: visible;
   }
 
   /* detail อยู่ขวา แถวที่ 2 ติดหน้าจอตอนเลื่อน */
@@ -1835,31 +1762,22 @@ All Booths page
 ======================================== */
   #detail-dialog {
     position: fixed !important;
-
     inset: auto 0 0 0 !important;
-
     top: auto !important;
     right: 0 !important;
     bottom: 0 !important;
     left: 0 !important;
-
     width: min(480px, 100%) !important;
     max-width: 480px !important;
-
     height: auto !important;
     max-height: 85dvh !important;
-
     margin: 0 auto !important;
     padding: 0 !important;
-
     border: 0 !important;
     border-radius: 22px 22px 0 0;
-
     overflow: hidden;
-
     transform: translateY(100%);
     opacity: 0;
-
     transition:
       transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
       opacity 0.25s ease;
@@ -1896,18 +1814,12 @@ All Booths page
   .detail-drag-handle {
     width: 42px;
     height: 5px;
-
     margin: 10px auto 4px;
-
     border-radius: 999px;
-
     background: #d6d0cc;
-
     cursor: grab;
-
     touch-action: none;
     user-select: none;
-
     flex-shrink: 0;
   }
 
@@ -1922,21 +1834,14 @@ All Booths page
     touch-action: none;
     user-select: none;
     cursor: grab;
-
     position: relative;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     width: 100%;
-
     padding: 6px 15px 10px;
-
     background: white;
-
     border-bottom: 1px solid var(--border);
-
     font-size: 12px;
     font-weight: 700;
   }
@@ -1994,4 +1899,143 @@ All Booths page
 .booth-logo {
   pointer-events: none;
   user-select: none;
+}
+
+/* =========================================================
+   UI polish overrides
+   Safe additions: preserve existing HTML classes and JS hooks
+========================================================= */
+
+/* Consistent focus visibility for keyboard and assistive-technology users */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.shop-card:focus-visible,
+.zone-chip:focus-visible,
+.control-button:focus-visible,
+.gallery-thumb:focus-visible,
+.gallery-dot:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand) 70%, white);
+  outline-offset: 2px;
+}
+
+/* Smoother, consistent interactive feedback */
+.shop-card,
+.zone-chip,
+.button,
+.control-button,
+.origin-button,
+.origin-clear-button,
+.nav-button,
+.gallery-thumb {
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.shop-card:hover,
+.zone-chip:hover,
+.button:hover,
+.control-button:hover,
+.gallery-thumb:hover {
+  transform: translateY(-1px);
+}
+
+.shop-card.selected {
+  border-color: var(--brand);
+  background: #fff8eb;
+  box-shadow: 0 0 0 2px #df8e1420;
+}
+
+.button.primary {
+  box-shadow: 0 3px 8px #df8e1428;
+}
+
+.button.primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px #df8e1438;
+}
+
+.zone-chip.active {
+  box-shadow: 0 2px 6px #df8e1430;
+}
+
+/* Keep wide desktop columns at >= 1400px; this must follow the 1100px rule. */
+@media (min-width: 1400px) {
+  .layout:not(.booths-page .layout) {
+    grid-template-columns: 260px minmax(0, 1fr) 270px;
+  }
+}
+
+/* Prevent toolbar and map footer controls from forcing horizontal overflow. */
+.search-toolbar,
+.map-bottom,
+.map-bottom-left {
+  min-width: 0;
+}
+
+.map-bottom {
+  flex-wrap: wrap;
+}
+
+.route-legend {
+  flex-wrap: wrap;
+}
+
+/* Comfortable mobile spacing and safe-area support. */
+@media (max-width: 639px) {
+  .layout {
+    padding: 10px;
+    gap: 12px;
+  }
+
+  .panel {
+    border-radius: 15px;
+  }
+
+  .map-viewport {
+    min-height: 320px;
+    height: 54vh;
+  }
+
+  .map-bottom {
+    align-items: flex-start;
+  }
+
+  .map-actions {
+    max-width: 100%;
+  }
+
+  .navigation {
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Reduce hover movement on touch devices and respect reduced-motion settings. */
+@media (hover: none) {
+  .shop-card:hover,
+  .zone-chip:hover,
+  .button:hover,
+  .control-button:hover,
+  .gallery-thumb:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-card,
+  .zone-chip,
+  .button,
+  .control-button,
+  .origin-button,
+  .origin-clear-button,
+  .nav-button,
+  .gallery-thumb {
+    transition: none;
+  }
 }

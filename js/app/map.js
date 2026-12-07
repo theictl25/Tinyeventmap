@@ -123,6 +123,10 @@ export function buildMapData(populateCategoryDropdownCb) {
       const id = booth.boothId || booth.id;
       const zone = booth.zone;
       const number = Number(id.replace(/\D/g, "")) || 1;
+      const lo = String(booth.label_lo || "").trim();
+      const en = String(booth.label_en || "").trim();
+      const mapLabel =
+        (state.lang === "lo" ? lo || en : en || lo) || id;
       addBooth(
         zone,
         number,
@@ -135,10 +139,7 @@ export function buildMapData(populateCategoryDropdownCb) {
         booth.fontSize,
         booth.textColor,
         id,
-        (state.lang === "lo" ? booth.label_lo : booth.label_en) ||
-          booth.label_en ||
-          booth.label_lo ||
-          id,
+        mapLabel,
         booth.rotation,
         booth.points,
         booth.fillOpacity,
@@ -170,9 +171,11 @@ export function buildMapData(populateCategoryDropdownCb) {
           ? state.lang === "lo"
             ? "ເວທີຫຼັກ"
             : "Main Stage"
-          : state.lang === "lo"
-            ? "ອື່ນໆ"
-            : "Other");
+          : item.type === "icon"
+            ? item.iconId || (state.lang === "lo" ? "ໄອຄອນ" : "Icon")
+            : state.lang === "lo"
+              ? "ອື່ນໆ"
+              : "Other");
       const name = rawShop.name || defaultLabel;
       const category =
         rawShop.category ||
@@ -226,6 +229,9 @@ export function buildMapData(populateCategoryDropdownCb) {
         facebook: String(rawShop.facebook ?? "").trim(),
         featured: Boolean(rawShop && rawShop.name),
         points: item.points || null,
+        iconId: item.iconId || "",
+        label_lo: item.label_lo || "",
+        label_en: item.label_en || "",
       };
 
       boothById.set(id, poiItem);
@@ -624,9 +630,76 @@ function createItemTextElement({
 
   return textElement;
 }
+
+function distToSegment(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+function getPolygonCentroidAndRadius(points) {
+  if (!Array.isArray(points) || points.length < 3) return null;
+  const pts = points
+    .map((p) => ({ x: Number(p?.x), y: Number(p?.y) }))
+    .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+  if (pts.length < 3) return null;
+
+  let area = 0;
+  let cx = 0;
+  let cy = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const j = (i + 1) % pts.length;
+    const cross = pts[i].x * pts[j].y - pts[j].x * pts[i].y;
+    area += cross;
+    cx += (pts[i].x + pts[j].x) * cross;
+    cy += (pts[i].y + pts[j].y) * cross;
+  }
+  area /= 2;
+
+  let center;
+  if (Math.abs(area) < 1e-4) {
+    center = {
+      x: pts.reduce((sum, p) => sum + p.x, 0) / pts.length,
+      y: pts.reduce((sum, p) => sum + p.y, 0) / pts.length,
+    };
+  } else {
+    center = {
+      x: cx / (6 * area),
+      y: cy / (6 * area),
+    };
+  }
+
+  let minDistance = Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    const j = (i + 1) % pts.length;
+    const dist = distToSegment(
+      center.x,
+      center.y,
+      pts[i].x,
+      pts[i].y,
+      pts[j].x,
+      pts[j].y,
+    );
+    if (dist < minDistance) minDistance = dist;
+  }
+
+  return {
+    cx: center.x,
+    cy: center.y,
+    minDistance: Number.isFinite(minDistance) ? minDistance : 10,
+  };
+}
+
 function buildBoothGroup(booth) {
   const zoneTextStr = state.lang === "lo" ? "ໂຊນ" : "Zone";
   const color = zoneStyle(booth.zone);
+  const centerX = booth.x + booth.width / 2;
+  const centerY = booth.y + booth.height / 2;
+  const rotation = Number(booth.rotation) || 0;
+
   const group = svgElement("g", {
     class: "booth",
     role: "button",
@@ -634,9 +707,9 @@ function buildBoothGroup(booth) {
     "aria-label": `${booth.id}, ${booth.name}, ${zoneTextStr} ${booth.zone}`,
     "aria-pressed": "false",
     "data-id": booth.id,
-    ...(booth.rotation
+    ...(rotation
       ? {
-          transform: `rotate(${booth.rotation} ${booth.x + booth.width / 2} ${booth.y + booth.height / 2})`,
+          transform: `rotate(${rotation} ${centerX} ${centerY})`,
         }
       : {}),
   });
@@ -652,8 +725,8 @@ function buildBoothGroup(booth) {
     lines,
     fontSize: booth.fontSize,
     textColor: booth.textColor,
-    centerX: booth.x + booth.width / 2,
-    centerY: booth.y + booth.height / 2,
+    centerX,
+    centerY,
     verticalWalkway: false,
     className: "booth-label",
   });
@@ -666,25 +739,56 @@ function buildBoothGroup(booth) {
     }),
   );
   if (booth.customLogo) {
-    const pad = Math.max(
-      2,
-      Math.min(4, Math.floor(Math.min(booth.width, booth.height) * 0.08)),
-    );
+    const isPolygon =
+      booth.shape === "polygon" &&
+      Array.isArray(booth.points) &&
+      booth.points.length >= 3;
+    const polyInfo = isPolygon ? getPolygonCentroidAndRadius(booth.points) : null;
     const mapLogoUrl = booth.customLogo.includes("drive.google.com")
       ? booth.customLogo.replace(/sz=w\d+/, "sz=w160")
       : booth.customLogo.includes("googleusercontent.com")
         ? booth.customLogo.replace(/=w\d+.*$/, "=w160")
         : booth.customLogo;
 
+    let imgX, imgY, imgW, imgH;
+    if (polyInfo) {
+      const maxDiameter = Math.max(10, polyInfo.minDistance * 2 * 0.88);
+      imgW = maxDiameter;
+      imgH = maxDiameter;
+      imgX = polyInfo.cx - imgW / 2;
+      imgY = polyInfo.cy - imgH / 2;
+    } else {
+      const pad = Math.max(
+        2,
+        Math.min(4, Math.floor(Math.min(booth.width, booth.height) * 0.08)),
+      );
+      imgX = booth.x + pad;
+      imgY = booth.y + pad;
+      imgW = Math.max(1, booth.width - pad * 2);
+      imgH = Math.max(1, booth.height - pad * 2);
+    }
+
     const imageElement = svgElement("image", {
       href: mapLogoUrl,
-      x: booth.x + pad,
-      y: booth.y + pad,
-      width: Math.max(1, booth.width - pad * 2),
-      height: Math.max(1, booth.height - pad * 2),
+      x: imgX,
+      y: imgY,
+      width: imgW,
+      height: imgH,
       preserveAspectRatio: "xMidYMid meet",
       class: "booth-logo",
     });
+
+    if (isPolygon) {
+      const clipId = `clip-booth-${String(booth.id).replace(/[^a-zA-Z0-9_-]/g, "_")}-${Math.random().toString(36).slice(2, 7)}`;
+      const clipPath = svgElement("clipPath", { id: clipId });
+      clipPath.append(
+        svgElement("polygon", {
+          points: booth.points.map((p) => `${p.x},${p.y}`).join(" "),
+        }),
+      );
+      group.append(clipPath);
+      imageElement.setAttribute("clip-path", `url(#${clipId})`);
+    }
 
     // Fallback to text label if logo image fails to load
     imageElement.addEventListener("error", () => {
@@ -707,7 +811,6 @@ function buildBoothGroup(booth) {
   //     selectBoothRef(booth.id, true, false);
   //   }
   // });
-
   group.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -769,16 +872,15 @@ export function renderMap(applyFiltersCb) {
     const centerX = item.x + item.width / 2;
     const centerY = item.y + item.height / 2;
     const rotation = Number(item.rotation) || 0;
-    const ownLabel =
-      (state.lang === "lo" ? item.label_lo : item.label_en) ||
-      item.label_en ||
-      item.label_lo;
+    const lo = String(item.label_lo || "").trim();
+    const en = String(item.label_en || "").trim();
+    const ownLabel = state.lang === "lo" ? (lo || en) : (en || lo);
     const label =
       item.type === "tree"
         ? ""
         : item.type === "icon"
           ? ownLabel || ""
-          : ownLabel || item.type;
+          : ownLabel || item.boothId || item.id;
     const group = svgElement("g", {
       class: `map-element map-${item.type}${isInteractive ? " booth interactive-poi" : ""}`,
       ...(isInteractive

@@ -338,7 +338,7 @@ function normalizeElement(element, index) {
         ? "#425066"
         : "#334155",
     shape,
-    rotation: normalizeRotation(element?.rotation),
+    rotation,
     ...(type === "icon" ? { iconId: cleanIconId(element?.iconId) } : {}),
     ...(points ? { points } : {}),
     ...(type === "path"
